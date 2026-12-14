@@ -1,0 +1,430 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum PublicationStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum Visibility {
+  PUBLIC
+  PRIVATE
+}
+
+enum ProjectStatus {
+  CONCEPT
+  IN_DEVELOPMENT
+  EXPERIMENTAL
+  COMPLETED
+  ARCHIVED
+}
+
+enum SyncStatus {
+  IDLE
+  RUNNING
+  SUCCESS
+  ERROR
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime?
+  image         String?
+  role          String    @default("ADMIN")
+  accounts      Account[]
+  sessions      Session[]
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model Account {
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model Profile {
+  id             String            @id @default(cuid())
+  fullName       String
+  brandName      String            @default("wildan.")
+  professionalId String
+  tagline        String
+  description    String            @db.Text
+  location       String?
+  portraitUrl    String?
+  cvUrl          String?
+  email          String?
+  linkedinUrl    String?
+  githubUrl      String?
+  status         PublicationStatus @default(DRAFT)
+  visibility     Visibility        @default(PUBLIC)
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+}
+
+model Education {
+  id           String            @id @default(cuid())
+  institution  String
+  degree       String
+  graduation   String?
+  gpa          String?
+  distinction  String?
+  logoUrl      String?
+  description  String?           @db.Text
+  displayOrder Int               @default(0)
+  status       PublicationStatus @default(DRAFT)
+  visibility   Visibility        @default(PUBLIC)
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  @@index([status, visibility, displayOrder])
+}
+
+model Experience {
+  id            String            @id @default(cuid())
+  organization  String
+  position      String
+  department    String?
+  employmentType String?
+  startDate     DateTime?
+  endDate       DateTime?
+  isCurrent     Boolean           @default(false)
+  logoUrl       String?
+  responsibilities String?       @db.Text
+  competencies String?           @db.Text
+  relatedProjects String?        @db.Text
+  displayOrder  Int               @default(0)
+  status        PublicationStatus @default(DRAFT)
+  visibility    Visibility        @default(PUBLIC)
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  @@index([status, visibility, displayOrder])
+}
+
+model Project {
+  id               String            @id @default(cuid())
+  title            String
+  slug             String            @unique
+  category         String?
+  description      String            @db.Text
+  overview         String?           @db.Text
+  problem          String?           @db.Text
+  solution         String?           @db.Text
+  implementation   String?           @db.Text
+  stack            String[]
+  status           ProjectStatus     @default(CONCEPT)
+  featured         Boolean           @default(false)
+  repositoryUrl    String?
+  demoUrl          String?
+  developmentStart DateTime?
+  developmentEnd   DateTime?
+  lastUpdated      DateTime?
+  displayOrder     Int               @default(0)
+  publication      PublicationStatus @default(DRAFT)
+  visibility       Visibility        @default(PUBLIC)
+  media            ProjectMedia[]
+  repository       RepositoryConnection?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  @@index([publication, visibility, featured, displayOrder])
+}
+
+model ProjectMedia {
+  id          String      @id @default(cuid())
+  projectId   String
+  project     Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  mediaAssetId String
+  mediaAsset  MediaAsset  @relation(fields: [mediaAssetId], references: [id], onDelete: Restrict)
+  caption     String?
+  altText     String
+  displayOrder Int        @default(0)
+  isPrimary   Boolean     @default(false)
+
+  @@index([projectId, displayOrder])
+}
+
+model ProjectLab {
+  id          String            @id @default(cuid())
+  title       String
+  slug        String            @unique
+  description String            @db.Text
+  technology  String?
+  demoUrl     String?
+  previewUrl  String?
+  status      ProjectStatus     @default(CONCEPT)
+  displayOrder Int              @default(0)
+  publication PublicationStatus @default(DRAFT)
+  visibility  Visibility        @default(PUBLIC)
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  @@index([publication, visibility, displayOrder])
+}
+
+model RepositoryConnection {
+  id             String   @id @default(cuid())
+  projectId      String?  @unique
+  project        Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  repositoryId   String
+  repositoryName String
+  owner          String
+  branch         String   @default("main")
+  allowSync      Boolean  @default(false)
+  publishCommits Boolean  @default(false)
+  lastSyncedAt   DateTime?
+  changelogEntries ChangelogEntry[]
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([owner, repositoryName])
+}
+
+model ChangelogEntry {
+  id               String            @id @default(cuid())
+  repositoryId     String?
+  repository       RepositoryConnection? @relation(fields: [repositoryId], references: [id], onDelete: SetNull)
+  commitSha        String
+  commitTitle      String
+  publicTitle      String?
+  category         String?
+  commitUrl        String?
+  committedAt      DateTime
+  hidden           Boolean           @default(false)
+  status           PublicationStatus @default(DRAFT)
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  @@unique([repositoryId, commitSha])
+  @@index([status, hidden, committedAt])
+}
+
+model GitHubSyncState {
+  id            String     @id @default(cuid())
+  username      String?
+  status        SyncStatus @default(IDLE)
+  lastStartedAt DateTime?
+  lastSuccessAt DateTime?
+  lastErrorAt   DateTime?
+  lastError     String?    @db.Text
+  contributionYear Int?
+  updatedAt     DateTime   @updatedAt
+}
+
+model Publication {
+  id            String            @id @default(cuid())
+  title         String
+  slug          String            @unique
+  year          Int?
+  authors       String[]
+  venue         String?
+  indexing      String?
+  doi           String?
+  abstract     String?           @db.Text
+  methodology  String?           @db.Text
+  keywords     String[]
+  publicationUrl String?
+  pdfUrl        String?
+  status        PublicationStatus @default(DRAFT)
+  visibility    Visibility        @default(PUBLIC)
+  displayOrder  Int               @default(0)
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  @@index([status, visibility, displayOrder])
+}
+
+model Organization {
+  id            String            @id @default(cuid())
+  name          String
+  position      String?
+  period        String?
+  logoUrl       String?
+  responsibilities String?       @db.Text
+  activities    String?           @db.Text
+  achievements  String?           @db.Text
+  documentation String?           @db.Text
+  status        PublicationStatus @default(DRAFT)
+  visibility    Visibility        @default(PUBLIC)
+  displayOrder  Int               @default(0)
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  @@index([status, visibility, displayOrder])
+}
+
+model Achievement {
+  id          String            @id @default(cuid())
+  title       String
+  issuer      String?
+  date        DateTime?
+  category    String?
+  description String?           @db.Text
+  evidenceUrl String?
+  isAward     Boolean           @default(false)
+  status      PublicationStatus @default(DRAFT)
+  visibility  Visibility        @default(PUBLIC)
+  displayOrder Int              @default(0)
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  @@index([status, visibility, displayOrder])
+}
+
+model Certification {
+  id             String            @id @default(cuid())
+  title          String
+  issuer         String
+  issueDate      DateTime?
+  expirationDate DateTime?
+  credentialId   String?
+  verificationUrl String?
+  mediaAssetId   String?
+  mediaAsset     MediaAsset?       @relation(fields: [mediaAssetId], references: [id], onDelete: SetNull)
+  status         PublicationStatus @default(DRAFT)
+  visibility     Visibility        @default(PUBLIC)
+  displayOrder   Int               @default(0)
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  @@index([status, visibility, displayOrder])
+}
+
+model GalleryItem {
+  id          String            @id @default(cuid())
+  title       String
+  category    String?
+  eventDate   DateTime?
+  caption     String?           @db.Text
+  mediaAssetId String
+  mediaAsset  MediaAsset        @relation(fields: [mediaAssetId], references: [id], onDelete: Restrict)
+  status      PublicationStatus @default(DRAFT)
+  visibility  Visibility        @default(PUBLIC)
+  displayOrder Int              @default(0)
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  @@index([status, visibility, category, displayOrder])
+}
+
+model Technology {
+  id          String            @id @default(cuid())
+  name        String            @unique
+  slug        String            @unique
+  iconSlug    String?
+  color       String?
+  description String?
+  featured    Boolean           @default(false)
+  status      PublicationStatus @default(DRAFT)
+  visibility  Visibility        @default(PUBLIC)
+  displayOrder Int              @default(0)
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  @@index([status, visibility, featured, displayOrder])
+}
+
+model ExpertiseCategory {
+  id          String            @id @default(cuid())
+  title       String
+  description String?           @db.Text
+  competencies String[]
+  displayOrder Int              @default(0)
+  status      PublicationStatus @default(DRAFT)
+  visibility  Visibility        @default(PUBLIC)
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  @@index([status, visibility, displayOrder])
+}
+
+model Section {
+  id           String            @id @default(cuid())
+  key          String            @unique
+  title        String
+  description  String?           @db.Text
+  enabled      Boolean           @default(true)
+  displayOrder Int               @default(0)
+  status       PublicationStatus @default(PUBLISHED)
+  custom       CustomSection?
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  @@index([enabled, displayOrder])
+}
+
+model CustomSection {
+  id          String  @id @default(cuid())
+  sectionId   String  @unique
+  section     Section @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  layoutType  String
+  contentJson Json
+}
+
+model MediaAsset {
+  id            String          @id @default(cuid())
+  publicId      String          @unique
+  secureUrl     String
+  resourceType  String
+  width         Int?
+  height        Int?
+  altText       String
+  caption       String?
+  folder        String?
+  uploadedById  String?
+  projectMedia  ProjectMedia[]
+  certifications Certification[]
+  galleryItems  GalleryItem[]
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  @@index([folder, resourceType])
+}
+
+model SiteSettings {
+  id                  String   @id @default(cuid())
+  siteTitle           String
+  siteDescription     String @db.Text
+  defaultOgImageUrl   String?
+  analyticsEnabled    Boolean  @default(false)
+  publicSyncEnabled   Boolean  @default(false)
+  updatedAt           DateTime @updatedAt
+}
