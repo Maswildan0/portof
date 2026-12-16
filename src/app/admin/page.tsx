@@ -1,55 +1,19 @@
 import Link from "next/link";
 import { getServerSession } from "next-auth";
 import { authOptions, getAdminConfiguration } from "@/lib/auth";
-import { AdminSignIn } from "@/components/admin-sign-in";
+import { getAdminStats } from "@/lib/admin-stats";
 import { AdminConfigNotice } from "@/components/admin-config-notice";
-import { AdminWorkbench } from "@/components/admin-workbench";
-export const dynamic = "force-dynamic";
+import { AdminLayoutShell } from "@/components/admin-layout-shell";
+import { AdminSignIn } from "@/components/admin-sign-in";
 
-const modules = [
-  ["Overview", "Overview"],
-  ["Profile", "Profile"],
-  ["Education", "Education"],
-  ["Experience", "Experience"],
-  ["Projects", "Projects"],
-  ["Project Lab", "Lab"],
-  ["GitHub Integration", "GitHub"],
-  ["Changelog", "Changelog"],
-  ["Research", "Research"],
-  ["Organizations", "Org"],
-  ["Achievements", "Awards"],
-  ["Certifications", "Certs"],
-  ["Gallery", "Gallery"],
-  ["Expertise", "Expertise"],
-  ["Technologies", "Tech"],
-  ["Media Library", "Media"],
-  ["Section Management", "Sections"],
-  ["Website Settings", "Settings"],
-];
+export const dynamic = "force-dynamic";
 
 export default async function AdminPage() {
   const configuration = getAdminConfiguration();
   if (!configuration.ready) return <AdminConfigNotice missing={configuration.missing} />;
   const session = await getServerSession(authOptions);
   if (!session?.user) return <AdminSignIn />;
+  const stats = await getAdminStats();
 
-  return (
-    <main className="admin-shell">
-      <aside className="admin-sidebar">
-        <Link className="brand" href="/">wildan<span>.</span></Link>
-        <span className="admin-label">Content management</span>
-        <nav aria-label="Admin modules">
-          {modules.map(([label, short], index) => <a className={index === 0 ? "is-current" : ""} href={`#${short.toLowerCase().replaceAll(" ", "-")}`} key={label}><span>{String(index + 1).padStart(2, "0")}</span>{label}</a>)}
-        </nav>
-        <Link className="admin-back" href="/">View public site <span>↗</span></Link>
-      </aside>
-      <section className="admin-main">
-        <header className="admin-header"><div><span className="mono">ADMIN / OVERVIEW</span><h1>Good morning, {session.user.name?.split(" ")[0] ?? "Wildan"}.</h1><p>Review your public portfolio and keep its evidence current.</p></div><div className="admin-user"><span>{session.user.email}</span><span className="admin-avatar">{(session.user.name ?? "W").slice(0, 1)}</span></div></header>
-        <div className="admin-status-row"><article><span className="mono">PUBLISHED SECTIONS</span><strong>0 / 16</strong><span>Content becomes visible only after approval.</span></article><article><span className="mono">GITHUB SYNC</span><strong>Not configured</strong><span>Connect an approved account to begin.</span></article><article><span className="mono">MEDIA LIBRARY</span><strong>Empty</strong><span>Verified assets will appear here.</span></article></div>
-        <AdminWorkbench />
-        <section className="admin-panel"><div className="admin-panel-header"><div><span className="mono">PUBLICATION QUEUE</span><h2>Needs review</h2></div><span className="admin-button admin-button-disabled">Add content from a module</span></div><div className="admin-empty"><span className="admin-empty-mark">+</span><strong>Your publication queue is clear.</strong><p>Drafts, approvals, and validation warnings will be collected here.</p></div></section>
-        <section className="admin-panel"><div className="admin-panel-header"><div><span className="mono">SECTION MANAGEMENT</span><h2>Public page order</h2></div><span className="admin-button admin-button-quiet admin-button-disabled">Section API ready</span></div><div className="admin-section-list">{["Navigation", "Hero & Profile", "Technology", "Academic Background", "Professional Journey", "Featured Projects", "Development Activity", "Project Lab"].map((section, index) => <div key={section}><span className="mono">{String(index + 1).padStart(2, "0")}</span><strong>{section}</strong><span className="admin-draft">Draft</span><span className="admin-drag">⋮⋮</span></div>)}</div></section>
-      </section>
-    </main>
-  );
+  return <AdminLayoutShell currentPath="/admin"><header className="admin-header"><div><span className="mono">CMS / DASHBOARD</span><h1>Good morning, {session.user.name?.split(" ")[0] ?? "Admin"}.</h1><p>Keep the public portfolio current, evidenced, and intentional.</p></div><div className="admin-user"><span>{session.user.email}</span><span className="admin-avatar">{(session.user.name ?? "A").slice(0, 1)}</span></div></header><div className="admin-status-row"><article><span className="mono">PUBLISHED SECTIONS</span><strong>{stats.publishedSections}</strong><span>Visible section records.</span></article><article><span className="mono">DRAFT CHANGES</span><strong>{stats.draftCount}</strong><span>Awaiting review or publication.</span></article><article><span className="mono">PROJECT RECORDS</span><strong>{stats.projectCount}</strong><span>Projects in the CMS.</span></article><article><span className="mono">MEDIA ASSETS</span><strong>{stats.mediaCount}</strong><span>Cloudinary records linked.</span></article></div><section className="admin-panel"><div className="admin-panel-header"><div><span className="mono">PUBLICATION QUEUE</span><h2>Recent change</h2></div><Link className="admin-button admin-button-quiet" href={stats.lastChange ? `/admin/${stats.lastChange.resource}` : "/admin/editor"}>Review in editor</Link></div><div className="admin-empty">{stats.lastChange ? <><strong>{stats.lastChange.resource} was edited</strong><p>Last modified {stats.lastChange.updatedAt.toISOString()}</p></> : <><span className="admin-empty-mark">+</span><strong>No draft changes yet.</strong><p>Start from a website editor section.</p></>}</div></section><section className="admin-panel"><div className="admin-panel-header"><div><span className="mono">QUICK ACTIONS</span><h2>Edit the site</h2></div></div><div className="admin-quick-links"><Link href="/admin/profile">Hero &amp; Profile <span>↗</span></Link><Link href="/admin/projects">Projects <span>↗</span></Link><Link href="/admin/editor">Live Preview <span>↗</span></Link><Link href="/admin/media">Media Library <span>↗</span></Link></div></section></AdminLayoutShell>;
 }

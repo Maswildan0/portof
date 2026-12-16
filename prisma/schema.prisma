@@ -81,145 +81,191 @@ model VerificationToken {
 }
 
 model Profile {
+  id                  String            @id @default(cuid())
+  fullName            String
+  displayName         String?
+  brandName           String            @default("wildan.")
+  professionalId      String
+  heading             String?
+  subheading          String?
+  tagline             String
+  description         String            @db.Text
+  professionalDescription String?       @db.Text
+  location            String?
+  currentWorkplace    String?
+  currentPosition     String?
+  currentStatus       String?
+  availability        String?
+  personalQuote       String?           @db.Text
+  portraitUrl         String?
+  portraitAltText     String?
+  portraitPositionX   Float             @default(50)
+  portraitPositionY   Float             @default(50)
+  portraitScale       Float             @default(1)
+  heroBackgroundUrl   String?
+  cvUrl               String?
+  cvLabel             String?
+  email               String?
+  contactHeading      String?
+  contactDescription  String?            @db.Text
+  linkedinUrl         String?
+  githubUrl           String?
+  customSocialLinks   Json?
+  primaryButtonLabel  String?
+  primaryButtonHref   String?
+  secondaryButtonLabel String?
+  secondaryButtonHref String?
+  status              PublicationStatus @default(DRAFT)
+  visibility          Visibility        @default(PUBLIC)
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+}
+
+model Education {
   id             String            @id @default(cuid())
-  fullName       String
-  brandName      String            @default("wildan.")
-  professionalId String
-  tagline        String
-  description    String            @db.Text
-  location       String?
-  portraitUrl    String?
-  cvUrl          String?
-  email          String?
-  linkedinUrl    String?
-  githubUrl      String?
+  institution    String
+  degree         String
+  studyProgram   String?
+  faculty        String?
+  startDate      DateTime?
+  graduation     String?
+  graduationDate DateTime?
+  gpa            String?
+  maximumGpa     String?
+  distinction    String?
+  achievements   String?           @db.Text
+  quote          String?           @db.Text
+  logoUrl        String?
+  description    String?           @db.Text
+  displayOrder   Int               @default(0)
   status         PublicationStatus @default(DRAFT)
   visibility     Visibility        @default(PUBLIC)
   createdAt      DateTime          @default(now())
   updatedAt      DateTime          @updatedAt
-}
-
-model Education {
-  id           String            @id @default(cuid())
-  institution  String
-  degree       String
-  graduation   String?
-  gpa          String?
-  distinction  String?
-  logoUrl      String?
-  description  String?           @db.Text
-  displayOrder Int               @default(0)
-  status       PublicationStatus @default(DRAFT)
-  visibility   Visibility        @default(PUBLIC)
-  createdAt    DateTime          @default(now())
-  updatedAt    DateTime          @updatedAt
 
   @@index([status, visibility, displayOrder])
 }
 
 model Experience {
-  id            String            @id @default(cuid())
-  organization  String
-  position      String
-  department    String?
-  employmentType String?
-  startDate     DateTime?
-  endDate       DateTime?
-  isCurrent     Boolean           @default(false)
-  logoUrl       String?
-  responsibilities String?       @db.Text
-  competencies String?           @db.Text
-  relatedProjects String?        @db.Text
-  displayOrder  Int               @default(0)
-  status        PublicationStatus @default(DRAFT)
-  visibility    Visibility        @default(PUBLIC)
-  createdAt     DateTime          @default(now())
-  updatedAt     DateTime          @updatedAt
+  id                 String            @id @default(cuid())
+  organization       String
+  position           String
+  department         String?
+  employmentType     String?
+  location           String?
+  startDate          DateTime?
+  endDate            DateTime?
+  isCurrent          Boolean           @default(false)
+  logoUrl            String?
+  description        String?           @db.Text
+  responsibilities   String?           @db.Text
+  achievements       String?           @db.Text
+  competencies       String?           @db.Text
+  relatedProjects    String?           @db.Text
+  documentationUrl   String?
+  displayOrder       Int               @default(0)
+  status             PublicationStatus @default(DRAFT)
+  visibility         Visibility        @default(PUBLIC)
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
 
   @@index([status, visibility, displayOrder])
 }
 
 model Project {
-  id               String            @id @default(cuid())
-  title            String
-  slug             String            @unique
-  category         String?
-  description      String            @db.Text
-  overview         String?           @db.Text
-  problem          String?           @db.Text
-  solution         String?           @db.Text
-  implementation   String?           @db.Text
-  stack            String[]
-  status           ProjectStatus     @default(CONCEPT)
-  featured         Boolean           @default(false)
-  repositoryUrl    String?
-  demoUrl          String?
-  developmentStart DateTime?
-  developmentEnd   DateTime?
-  lastUpdated      DateTime?
-  displayOrder     Int               @default(0)
-  publication      PublicationStatus @default(DRAFT)
-  visibility       Visibility        @default(PUBLIC)
-  media            ProjectMedia[]
-  repository       RepositoryConnection?
-  createdAt        DateTime          @default(now())
-  updatedAt        DateTime          @updatedAt
+  id                  String            @id @default(cuid())
+  title               String
+  slug                String            @unique
+  category            String?
+  description         String            @db.Text
+  detailedDescription String?           @db.Text
+  overview            String?           @db.Text
+  problem             String?           @db.Text
+  solution            String?           @db.Text
+  implementation      String?           @db.Text
+  challenges          String?           @db.Text
+  outcomes            String?           @db.Text
+  additionalNotes     String?           @db.Text
+  projectType         String?
+  stack               String[]
+  status              ProjectStatus     @default(CONCEPT)
+  featured            Boolean           @default(false)
+  flagship            Boolean           @default(false)
+  repositoryUrl       String?
+  demoUrl             String?
+  documentationUrl    String?
+  externalUrl         String?
+  demoVideoUrl        String?
+  developmentStart   DateTime?
+  developmentEnd     DateTime?
+  lastUpdated         DateTime?
+  displayOrder        Int               @default(0)
+  publication         PublicationStatus @default(DRAFT)
+  visibility          Visibility        @default(PUBLIC)
+  media               ProjectMedia[]
+  repository          RepositoryConnection?
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
 
-  @@index([publication, visibility, featured, displayOrder])
+  @@index([publication, visibility, flagship, displayOrder])
 }
 
 model ProjectMedia {
-  id          String      @id @default(cuid())
-  projectId   String
-  project     Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  id           String     @id @default(cuid())
+  projectId    String
+  project      Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
   mediaAssetId String
-  mediaAsset  MediaAsset  @relation(fields: [mediaAssetId], references: [id], onDelete: Restrict)
-  caption     String?
-  altText     String
+  mediaAsset   MediaAsset @relation(fields: [mediaAssetId], references: [id], onDelete: Restrict)
+  caption      String?
+  altText      String
   displayOrder Int        @default(0)
-  isPrimary   Boolean     @default(false)
+  isPrimary    Boolean    @default(false)
 
   @@index([projectId, displayOrder])
 }
 
 model ProjectLab {
-  id          String            @id @default(cuid())
-  title       String
-  slug        String            @unique
-  description String            @db.Text
-  technology  String?
-  demoUrl     String?
-  previewUrl  String?
-  status      ProjectStatus     @default(CONCEPT)
-  displayOrder Int              @default(0)
-  publication PublicationStatus @default(DRAFT)
-  visibility  Visibility        @default(PUBLIC)
-  createdAt   DateTime          @default(now())
-  updatedAt   DateTime          @updatedAt
+  id                String            @id @default(cuid())
+  title             String
+  slug              String            @unique
+  description       String            @db.Text
+  technology        String?
+  technologyStack   String[]          @default([])
+  demoUrl           String?
+  repositoryUrl     String?
+  previewUrl        String?
+  previewVideoUrl   String?
+  developmentNotes  String?           @db.Text
+  status            ProjectStatus     @default(CONCEPT)
+  displayOrder      Int               @default(0)
+  publication       PublicationStatus @default(DRAFT)
+  visibility        Visibility        @default(PUBLIC)
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
 
   @@index([publication, visibility, displayOrder])
 }
 
 model RepositoryConnection {
-  id             String   @id @default(cuid())
-  projectId      String?  @unique
-  project        Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
-  repositoryId   String
-  repositoryName String
-  owner          String
-  branch         String   @default("main")
-  allowSync      Boolean  @default(false)
-  publishCommits Boolean  @default(false)
-  lastSyncedAt   DateTime?
+  id               String                @id @default(cuid())
+  projectId        String?               @unique
+  project          Project?              @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  repositoryId     String
+  repositoryName   String
+  owner            String
+  branch           String                @default("main")
+  allowSync        Boolean               @default(false)
+  publishCommits   Boolean               @default(false)
+  lastSyncedAt     DateTime?
   changelogEntries ChangelogEntry[]
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  createdAt        DateTime              @default(now())
+  updatedAt        DateTime              @updatedAt
 
   @@unique([owner, repositoryName])
 }
 
 model ChangelogEntry {
-  id               String            @id @default(cuid())
+  id               String                @id @default(cuid())
   repositoryId     String?
   repository       RepositoryConnection? @relation(fields: [repositoryId], references: [id], onDelete: SetNull)
   commitSha        String
@@ -228,167 +274,213 @@ model ChangelogEntry {
   category         String?
   commitUrl        String?
   committedAt      DateTime
-  hidden           Boolean           @default(false)
-  status           PublicationStatus @default(DRAFT)
-  createdAt        DateTime          @default(now())
-  updatedAt        DateTime          @updatedAt
+  hidden           Boolean               @default(false)
+  status           PublicationStatus     @default(DRAFT)
+  createdAt        DateTime              @default(now())
+  updatedAt        DateTime              @updatedAt
 
   @@unique([repositoryId, commitSha])
   @@index([status, hidden, committedAt])
 }
 
 model GitHubSyncState {
-  id            String     @id @default(cuid())
-  username      String?
-  status        SyncStatus @default(IDLE)
-  lastStartedAt DateTime?
-  lastSuccessAt DateTime?
-  lastErrorAt   DateTime?
-  lastError     String?    @db.Text
-  contributionYear Int?
-  updatedAt     DateTime   @updatedAt
+  id                 String     @id @default(cuid())
+  username           String?
+  status             SyncStatus @default(IDLE)
+  contributionVisible Boolean   @default(true)
+  changelogVisible    Boolean   @default(true)
+  syncIntervalSeconds Int       @default(300)
+  lastStartedAt      DateTime?
+  lastSuccessAt      DateTime?
+  lastErrorAt        DateTime?
+  lastError          String?    @db.Text
+  contributionYear   Int?
+  updatedAt          DateTime   @updatedAt
 }
 
 model Publication {
-  id            String            @id @default(cuid())
-  title         String
-  slug          String            @unique
-  year          Int?
-  authors       String[]
-  venue         String?
-  indexing      String?
-  doi           String?
-  abstract     String?           @db.Text
-  methodology  String?           @db.Text
-  keywords     String[]
-  publicationUrl String?
-  pdfUrl        String?
-  status        PublicationStatus @default(DRAFT)
-  visibility    Visibility        @default(PUBLIC)
-  displayOrder  Int               @default(0)
-  createdAt     DateTime          @default(now())
-  updatedAt     DateTime          @updatedAt
+  id                String            @id @default(cuid())
+  title             String
+  slug              String            @unique
+  year              Int?
+  authors           String[]
+  publisher         String?
+  venue             String?
+  journalConference String?
+  indexing          String?
+  doi               String?
+  abstract         String?           @db.Text
+  methodology      String?           @db.Text
+  keywords         String[]
+  publicationUrl   String?
+  pdfUrl           String?
+  supportingImages Json?
+  status            PublicationStatus @default(DRAFT)
+  visibility        Visibility        @default(PUBLIC)
+  displayOrder     Int               @default(0)
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
 
   @@index([status, visibility, displayOrder])
 }
 
 model Organization {
-  id            String            @id @default(cuid())
-  name          String
-  position      String?
-  period        String?
-  logoUrl       String?
-  responsibilities String?       @db.Text
-  activities    String?           @db.Text
-  achievements  String?           @db.Text
-  documentation String?           @db.Text
-  status        PublicationStatus @default(DRAFT)
-  visibility    Visibility        @default(PUBLIC)
-  displayOrder  Int               @default(0)
-  createdAt     DateTime          @default(now())
-  updatedAt     DateTime          @updatedAt
+  id                String            @id @default(cuid())
+  name              String
+  position          String?
+  department        String?
+  startDate         DateTime?
+  endDate           DateTime?
+  period            String?
+  logoUrl           String?
+  description       String?           @db.Text
+  responsibilities  String?           @db.Text
+  activities        String?           @db.Text
+  achievements      String?           @db.Text
+  documentation     String?           @db.Text
+  associatedSkills  String[]          @default([])
+  status            PublicationStatus @default(DRAFT)
+  visibility        Visibility        @default(PUBLIC)
+  displayOrder      Int               @default(0)
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
 
   @@index([status, visibility, displayOrder])
 }
 
 model Achievement {
-  id          String            @id @default(cuid())
-  title       String
-  issuer      String?
-  date        DateTime?
-  category    String?
-  description String?           @db.Text
-  evidenceUrl String?
-  isAward     Boolean           @default(false)
-  status      PublicationStatus @default(DRAFT)
-  visibility  Visibility        @default(PUBLIC)
-  displayOrder Int              @default(0)
-  createdAt   DateTime          @default(now())
-  updatedAt   DateTime          @updatedAt
+  id                String            @id @default(cuid())
+  title             String
+  issuer            String?
+  date              DateTime?
+  category          String?
+  description       String?           @db.Text
+  recognitionLevel  String?
+  evidenceUrl       String?
+  supportingDocuments Json?
+  isAward           Boolean           @default(false)
+  status            PublicationStatus @default(DRAFT)
+  visibility        Visibility        @default(PUBLIC)
+  displayOrder      Int               @default(0)
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
 
   @@index([status, visibility, displayOrder])
 }
 
 model Certification {
-  id             String            @id @default(cuid())
-  title          String
-  issuer         String
-  issueDate      DateTime?
-  expirationDate DateTime?
-  credentialId   String?
-  verificationUrl String?
-  mediaAssetId   String?
-  mediaAsset     MediaAsset?       @relation(fields: [mediaAssetId], references: [id], onDelete: SetNull)
-  status         PublicationStatus @default(DRAFT)
-  visibility     Visibility        @default(PUBLIC)
-  displayOrder   Int               @default(0)
-  createdAt      DateTime          @default(now())
-  updatedAt      DateTime          @updatedAt
+  id                   String            @id @default(cuid())
+  title                String
+  issuer               String
+  organizationLogoUrl  String?
+  issueDate            DateTime?
+  expirationDate       DateTime?
+  neverExpires         Boolean           @default(false)
+  credentialId         String?
+  verificationUrl      String?
+  certificatePdfUrl    String?
+  mediaAssetId         String?
+  mediaAsset           MediaAsset?       @relation(fields: [mediaAssetId], references: [id], onDelete: SetNull)
+  status               PublicationStatus @default(DRAFT)
+  visibility           Visibility        @default(PUBLIC)
+  displayOrder         Int               @default(0)
+  createdAt            DateTime          @default(now())
+  updatedAt            DateTime          @updatedAt
 
   @@index([status, visibility, displayOrder])
 }
 
 model GalleryItem {
-  id          String            @id @default(cuid())
-  title       String
-  category    String?
-  eventDate   DateTime?
-  caption     String?           @db.Text
+  id           String            @id @default(cuid())
+  title        String
+  category     String?
+  eventName    String?
+  eventDate    DateTime?
+  caption      String?           @db.Text
+  description  String?           @db.Text
+  location     String?
+  altText      String
+  focalPointX  Float             @default(50)
+  focalPointY  Float             @default(50)
+  featured     Boolean           @default(false)
   mediaAssetId String
-  mediaAsset  MediaAsset        @relation(fields: [mediaAssetId], references: [id], onDelete: Restrict)
-  status      PublicationStatus @default(DRAFT)
-  visibility  Visibility        @default(PUBLIC)
-  displayOrder Int              @default(0)
-  createdAt   DateTime          @default(now())
-  updatedAt   DateTime          @updatedAt
+  mediaAsset   MediaAsset        @relation(fields: [mediaAssetId], references: [id], onDelete: Restrict)
+  status       PublicationStatus @default(DRAFT)
+  visibility   Visibility        @default(PUBLIC)
+  displayOrder Int               @default(0)
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
 
   @@index([status, visibility, category, displayOrder])
 }
 
 model Technology {
-  id          String            @id @default(cuid())
-  name        String            @unique
-  slug        String            @unique
-  iconSlug    String?
-  color       String?
-  description String?
-  featured    Boolean           @default(false)
-  status      PublicationStatus @default(DRAFT)
-  visibility  Visibility        @default(PUBLIC)
-  displayOrder Int              @default(0)
-  createdAt   DateTime          @default(now())
-  updatedAt   DateTime          @updatedAt
+  id               String                 @id @default(cuid())
+  name             String                 @unique
+  slug             String                 @unique
+  iconSlug         String?
+  logoUrl          String?
+  category         String?
+  color            String?
+  description      String?
+  featured         Boolean                @default(false)
+  showInHero       Boolean                @default(true)
+  showInExpertise  Boolean                @default(true)
+  status           PublicationStatus      @default(DRAFT)
+  visibility       Visibility             @default(PUBLIC)
+  displayOrder     Int                    @default(0)
+  expertiseLinks   ExpertiseTechnology[]
+  createdAt        DateTime               @default(now())
+  updatedAt        DateTime               @updatedAt
 
-  @@index([status, visibility, featured, displayOrder])
+  @@index([status, visibility, showInHero, displayOrder])
 }
 
+
 model ExpertiseCategory {
-  id          String            @id @default(cuid())
-  title       String
-  description String?           @db.Text
-  competencies String[]
-  displayOrder Int              @default(0)
-  status      PublicationStatus @default(DRAFT)
-  visibility  Visibility        @default(PUBLIC)
-  createdAt   DateTime          @default(now())
-  updatedAt   DateTime          @updatedAt
+  id              String                 @id @default(cuid())
+  title           String
+  iconSlug        String?
+  description     String?                @db.Text
+  competencies    String[]
+  displayOrder    Int                    @default(0)
+  status          PublicationStatus      @default(DRAFT)
+  visibility      Visibility             @default(PUBLIC)
+  technologyLinks ExpertiseTechnology[]
+  createdAt       DateTime               @default(now())
+  updatedAt       DateTime               @updatedAt
 
   @@index([status, visibility, displayOrder])
+}
+
+model ExpertiseTechnology {
+  expertiseId  String
+  technologyId String
+  expertise    ExpertiseCategory @relation(fields: [expertiseId], references: [id], onDelete: Cascade)
+  technology   Technology        @relation(fields: [technologyId], references: [id], onDelete: Cascade)
+
+  @@id([expertiseId, technologyId])
+  @@index([technologyId])
 }
 
 model Section {
   id           String            @id @default(cuid())
   key          String            @unique
   title        String
+  navLabel     String?
+  subtitle     String?
   description  String?           @db.Text
+  layoutType   String?
   enabled      Boolean           @default(true)
+  navVisible   Boolean           @default(true)
   displayOrder Int               @default(0)
   status       PublicationStatus @default(PUBLISHED)
+  visibility   Visibility        @default(PUBLIC)
   custom       CustomSection?
   createdAt    DateTime          @default(now())
   updatedAt    DateTime          @updatedAt
 
-  @@index([enabled, displayOrder])
+  @@index([enabled, status, visibility, displayOrder])
 }
 
 model CustomSection {
@@ -400,21 +492,24 @@ model CustomSection {
 }
 
 model MediaAsset {
-  id            String          @id @default(cuid())
-  publicId      String          @unique
-  secureUrl     String
-  resourceType  String
-  width         Int?
-  height        Int?
-  altText       String
-  caption       String?
-  folder        String?
-  uploadedById  String?
-  projectMedia  ProjectMedia[]
+  id             String          @id @default(cuid())
+  publicId       String          @unique
+  secureUrl      String
+  resourceType   String
+  width          Int?
+  height         Int?
+  altText        String
+  caption        String?
+  fileName       String?
+  fileSize       Int?
+  mimeType       String?
+  folder         String?
+  uploadedById   String?
+  projectMedia   ProjectMedia[]
   certifications Certification[]
-  galleryItems  GalleryItem[]
-  createdAt     DateTime        @default(now())
-  updatedAt     DateTime        @updatedAt
+  galleryItems   GalleryItem[]
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
 
   @@index([folder, resourceType])
 }
@@ -422,9 +517,36 @@ model MediaAsset {
 model SiteSettings {
   id                  String   @id @default(cuid())
   siteTitle           String
-  siteDescription     String @db.Text
-  defaultOgImageUrl   String?
+  siteDescription     String   @db.Text
+  defaultOgImageUrl    String?
+  accentColor         String   @default("#91A7C4")
+  backgroundColor     String   @default("#0D0E10")
+  surfaceColor        String   @default("#17191D")
+  textColor           String   @default("#F2F3F5")
+  mutedColor          String   @default("#A3A8B2")
+  headingFont         String   @default("Plus Jakarta Sans")
+  bodyFont            String   @default("Geist")
+  radiusScale         Float    @default(1)
+  sectionSpacing      Int      @default(96)
+  containerWidth      Int      @default(1280)
+  navBehavior         String   @default("sticky")
+  motionPreference    String   @default("balanced")
   analyticsEnabled    Boolean  @default(false)
   publicSyncEnabled   Boolean  @default(false)
   updatedAt           DateTime @updatedAt
+}
+
+model ContentRevision {
+  id          String            @id @default(cuid())
+  resource    String
+  recordId    String
+  payload     Json
+  status      PublicationStatus @default(DRAFT)
+  createdById String?
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  publishedAt DateTime?
+
+  @@unique([resource, recordId, status])
+  @@index([resource, recordId, updatedAt])
 }
